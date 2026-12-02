@@ -6,6 +6,7 @@
    4) Carrega a biblioteca do Supabase só quando o formulário está perto de aparecer
    5) Seção "Orçamento": escolhe modalidade e pacote e monta a mensagem do WhatsApp (sem valores)
    6) Medição: avisa a tag do Google (dataLayer) nos cliques de WhatsApp, para contar conversões da campanha
+   7) Origem do anúncio: guarda os UTM e põe um código curto "(ref: ...)" na mensagem do WhatsApp (só quem veio de anúncio)
    O formulário em si (máscara, validação, envio, "portfólio liberado") é o js/portfolio.js,
    o mesmo da página Portfólio. Os contatos desta página aparecem no Supabase com origem "lp-casamento".
    ===================================================================== */
@@ -102,7 +103,7 @@
     }
     function mensagem() {
       var e = escolhas();
-      return 'Oi, Nath! Quero entender as modalidades. Tenho interesse em ' + e.modalidade + ' para ' + juntar(e.momentos) + '.';
+      return 'Oi, Nath! Quero entender as modalidades. Tenho interesse em ' + e.modalidade + ' para ' + juntar(e.momentos) + '.' + NF.refMsg();
     }
 
     function ir(n, focar) {
@@ -185,7 +186,37 @@
     });
   }
 
+  /* ---------- 7) origem do anúncio: guarda os UTM da visita e cria o código curto do WhatsApp ----------
+     Os UTM ficam só nesta aba (sessionStorage), para valer mesmo se a pessoa for à Política de privacidade e voltar.
+     O formulário já leva o endereço completo (com UTM) e o painel separa tudo sozinho. */
+  function rastreio() {
+    var CHAVE = 'nf_origem';
+    var CAMPOS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'];
+    var d = {};
+    try {
+      var q = new URLSearchParams(location.search);
+      CAMPOS.forEach(function (k) { var v = q.get(k); if (v) d[k] = String(v).slice(0, 100); });
+      if (Object.keys(d).length) sessionStorage.setItem(CHAVE, JSON.stringify(d));
+      else d = JSON.parse(sessionStorage.getItem(CHAVE) || '{}') || {};
+    } catch (e) { d = d || {}; }
+    if (!Object.keys(d).length) return; // visita sem anúncio: nada de código
+
+    function limpar(t) {
+      t = String(t || '').toLowerCase();
+      if (t.normalize) t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+      return t.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    }
+    var src = limpar(d.utm_source);
+    var letra = (/^(google|googleads|google-ads|adwords|g)$/.test(src) || d.gclid) ? 'g'
+      : (/^(meta|facebook|fb|instagram|ig)$/.test(src) || d.fbclid) ? 'm'
+      : (src ? src.charAt(0) : 'x');
+    var nome = limpar(d.utm_content || d.utm_campaign);
+    NF.ref = nome ? letra + '-' + nome : letra;
+    NF.atualizarWa(); // refaz os links de WhatsApp já com o código
+  }
+
   function iniciar() {
+    rastreio();
     previa();
     casamentos();
     supabaseSobDemanda();

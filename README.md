@@ -17,6 +17,7 @@ Feito só com HTML, CSS e JavaScript, **sem instalar nada e sem “build”**: d
 | `experiencia.html` | Modalidades e pacotes (sem valores) e pedido de orçamento |
 | `portfolio.html` | Exemplos disponíveis (abas Casamentos e Trends) e portfólio completo (liberado pelo formulário, dividido em FilmMaker mobile e StoryMaker) |
 | `casamento.html` | **Página de casamento (captação)**, para mandar o link a quem te procura sem referência: `www.nathfilmes.com/casamento` (veja a seção 8b) |
+| `painel.html` | **Painel privado** (leads, clientes, contratos, campanhas), só com login (veja a seção 8c) |
 | `privacidade.html` | Política de privacidade em linguagem simples |
 | `404.html` | Página de “não encontrado” |
 | **`site.config.js`** | **Número do WhatsApp, links, mensagens, formulário, fotos e vídeos** |
@@ -222,7 +223,23 @@ Em `site.config.js`:
 - **Orçamento:** entre “Sobre” e a chamada final há a mesma seção de pacotes da página Experiência: 1) escolher a modalidade (StoryMaker ou FilmMaker mobile), 2) escolher o pacote (Essencial, O Grande Dia, Celebração, História Completa, com o que inclui cada um), o aviso dos momentos extras (jantar de noivado, despedida de solteiro, outros) e o quadro “Sua escolha” com o botão **“Pedir orçamento no WhatsApp”**. A escolha entra na mensagem (`mensagens.lpOrcamento`, ou `lpOrcamentoSemEscolha` se a pessoa não escolher nada; as duas dizem “Vi a sua página”). Sem valores. Os textos dos pacotes são cópia da Experiência: se mudar lá, mude também no `casamento.html` (seção `#orcamento`).
 - **Fluxo “Entender as modalidades”:** janela com 3 passos (modalidade, momentos, WhatsApp). Os nomes dos pacotes aparecem só como nomes, sem valores. A mensagem final é montada no `js/lp-casamento.js`.
 - **Tag do Google (campanha):** só o `casamento.html` tem a tag `GTM-5PWCL6DL` (contêiner “nathfilmes.com”, na conta “Nath Filmes” do Tag Manager, no mesmo e-mail do Google Ads), logo depois do `<head>` (as outras páginas não têm). Para trocar de contêiner, mude só o número no endereço `gtm.js?id=` e tire a tag antiga: nunca deixe duas tags do Google na mesma página. Ela avisa o Google (e o Gerenciador de Tags) de dois eventos, para você contar conversões: **`clique_whatsapp`** (qualquer botão de WhatsApp da página; o campo `local` diz qual: `lpCasamento`, `lpPortfolio`, `orcamento`, `auto`, `fluxo`) e **`envio_formulario`** (contato enviado com sucesso; não vai nome, e-mail nem celular). Eles saem do `js/lp-casamento.js` e do `js/portfolio.js`. No Google Tag Manager, crie um acionador do tipo “Evento personalizado” com esses nomes e ligue à conversão da campanha. A `privacidade.html` explica a tag (seção “Medição dos anúncios”); se tirar a tag, tire também essa seção.
+- **Código do anúncio no WhatsApp:** quem chega por um link com UTM (`utm_source`, `utm_campaign`, `utm_content`) manda a mensagem com um código curto no fim, como `(ref: m-reels-veu)` (g = Google, m = Meta; o resto vem do anúncio). Quem chega sem UTM vê a mensagem normal. Os UTM ficam só na aba (sessionStorage). Para desligar: `site.config.js` → `rastreio` → `refNaMensagem: false`. O código sai do `js/lp-casamento.js` (função `rastreio`) e é colado pelo `NF.refMsg()` do `js/layout.js`.
 - **Visual:** reaproveita os mesmos blocos do site (`css/style.css`, seção 17, classes `.lp-`).
+
+---
+
+## 8c. Painel (`painel.html`, endereço `www.nathfilmes.com/painel`)
+
+Painel **privado** da Nath: leads, funil, clientes e contratos, pagamentos, arquivos dos contratos e gastos de campanha. Não está no menu, não está no `sitemap.xml` e tem `noindex` (também no `vercel.json`).
+
+- **Arquivos:** `painel.html` (estrutura), `css/painel.css` (visual, folha própria) e `js/painel.js` (toda a lógica). Usa o Supabase do site (`SUPABASE_URL` e a chave **publishable** do `site.config.js`).
+- **Segurança (o que protege os dados):** login por e-mail e senha (Supabase Auth). Só os logins que estão na tabela **`painel_acesso`** leem ou gravam qualquer coisa; quem tiver outro login (ou nenhum) enxerga zero linhas. Os contratos ficam em um balde **privado** do Storage (`contratos`) e só abrem por link temporário de 2 minutos. O formulário do site continua só enviando: um gatilho copia cada contato novo de `leads_portfolio` para `leads`, separando os UTM do endereço. O SQL completo, comentado, está em `tools/supabase/painel.sql`. Nunca coloque a chave `secret` ou `service_role` em nenhum arquivo do site.
+- **Como criar o seu login (uma vez):** Supabase → projeto “nath filmes site Project” → Authentication → Users → Add user → Create new user (e-mail e uma senha forte, que só você sabe; marque “Auto Confirm User”). Depois peça ao Claude para liberar o e-mail no painel (ele grava o seu usuário na tabela `painel_acesso`). Em Authentication → Sign In / Providers, desligue “Allow new users to sign up”: assim ninguém mais consegue criar conta.
+- **Abas:** Resumo (indicadores do período, origem dos leads, funil, Google × Meta, campanhas e anúncios, próximos casamentos, pagamentos a receber, leads por semana e motivos de perda), Leads, Clientes (contratos) e Campanhas (gastos digitados e gerador de link com UTM).
+- **“Fechou” = contrato assinado.** Ao mudar um lead para Fechado, abre a janela do contrato (data do casamento, locais, pacote, valor, pagamentos e arquivo). Gerar parcelas cria a entrada e as parcelas mensais iguais; marcar “pago” grava a data de hoje.
+- **UTM dos anúncios:** use o gerador da aba Campanhas. Ex.: `?utm_source=meta&utm_medium=cpc&utm_campaign=casamento-pouso-alegre&utm_content=reels-veu`. Leads do formulário entram com origem e campanha sozinhos. Leads do WhatsApp trazem o código `(ref: …)` na primeira mensagem: digite-o em “Código do anúncio” ao cadastrar e a origem se ajusta (g- = Google, m- = Meta).
+- **Gastos:** hoje são digitados na aba Campanhas (Etapa 1). A Etapa 2 vai trazê-los sozinhos do Google Ads e do Meta (a coluna `fonte` da tabela `gastos_campanha` já aceita `api`).
+- **Cuidados com os dados:** o plano gratuito do Supabase pausa o projeto depois de cerca de 7 dias sem uso e não faz backup. Como o painel guarda contratos e pagamentos, considere o plano Pro (backup diário) ou exporte as tabelas de vez em quando (Table Editor → Export).
 
 ---
 

@@ -61,6 +61,13 @@ window.SITE_CONFIG = {
       "Oi, Nath! Vi a sua página e gostaria de um orçamento para o meu casamento. Pode me ajudar a escolher a modalidade e o pacote?"
   },
 
+  // Rastreio dos anúncios (página de casamento). Quem chega por um link com UTM (utm_source=google ou meta, etc.)
+  // manda a mensagem do WhatsApp com um código curto no fim, como "(ref: m-reels-veu)", para o painel saber de qual
+  // anúncio veio a conversa. Quem chega sem UTM não vê código nenhum. Para desligar: refNaMensagem: false.
+  rastreio: {
+    refNaMensagem: true
+  },
+
   /* ------------------------------------------------------------------
      3) FORMULÁRIO DO PORTFÓLIO COMPLETO
         Hoje ele grava no SUPABASE (banco de dados). Para ver os contatos:

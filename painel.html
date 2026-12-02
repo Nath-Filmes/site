@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel | Nath Filmes</title>
+  <!-- PAINEL PRIVADO: não aparece no Google, não está no menu nem no sitemap. Só abre com login (js/painel.js).
+       Os dados ficam no Supabase e só o login autorizado consegue ler (veja tools/supabase/painel.sql). -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#141212">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/painel.css">
+</head>
+<body>
+
+<noscript><p class="sem-js">Este painel precisa do JavaScript ligado no navegador.</p></noscript>
+
+<!-- ===== LOGIN ===== -->
+<main class="login" id="tela-login" hidden>
+  <form class="login__cartao" id="form-login" novalidate>
+    <picture class="login__logo"><source srcset="assets/logo/logo-preto.webp" type="image/webp"><img src="assets/logo/logo-preto.png" alt="Nath Filmes" width="170" height="28"></picture>
+    <h1>Painel</h1>
+    <p class="login__texto">Acesso só para a Nath.</p>
+    <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required></label>
+    <label class="campo"><span>Senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
+    <p class="login__msg" id="login-msg" role="alert"></p>
+    <button class="b b--vinho b--cheio" type="submit" id="login-botao">Entrar</button>
+  </form>
+</main>
+
+<!-- ===== PAINEL ===== -->
+<div id="tela-painel" hidden>
+  <header class="topo">
+    <div class="topo__in">
+      <picture class="topo__logo"><source srcset="assets/logo/logo-preto.webp" type="image/webp"><img src="assets/logo/logo-preto.png" alt="Nath Filmes" width="170" height="28"></picture>
+      <div class="topo__dir">
+        <label class="periodo"><span>Período</span>
+          <select id="periodo">
+            <option value="mes">Este mês</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="ano">Este ano</option>
+            <option value="tudo">Tudo</option>
+          </select>
+        </label>
+        <button class="b b--ghost b--sm" type="button" data-acao="sair">Sair</button>
+      </div>
+    </div>
+    <nav class="abas" aria-label="Seções do painel">
+      <button type="button" data-aba="resumo" aria-current="page">Resumo</button>
+      <button type="button" data-aba="leads">Leads</button>
+      <button type="button" data-aba="clientes">Clientes</button>
+      <button type="button" data-aba="campanhas">Campanhas</button>
+    </nav>
+  </header>
+
+  <main class="miolo">
+    <p class="carregando" id="carregando">Carregando os dados…</p>
+
+    <!-- RESUMO -->
+    <section class="aba" id="aba-resumo" data-aba-conteudo="resumo">
+      <div id="resumo"></div>
+    </section>
+
+    <!-- LEADS -->
+    <section class="aba" id="aba-leads" data-aba-conteudo="leads" hidden>
+      <div class="barra">
+        <input type="search" id="busca-leads" placeholder="Buscar por nome, telefone ou campanha" aria-label="Buscar leads">
+        <select id="filtro-fonte" aria-label="Filtrar por origem">
+          <option value="">Todas as origens</option>
+          <option value="google">Google (anúncio)</option>
+          <option value="meta">Meta (anúncio)</option>
+          <option value="instagram">Instagram (orgânico)</option>
+          <option value="indicacao">Indicação</option>
+          <option value="site">Site (sem anúncio)</option>
+          <option value="outro">Outro</option>
+        </select>
+        <button class="b b--vinho" type="button" data-acao="novo-lead">+ Novo lead</button>
+      </div>
+      <div class="chips" id="chips-etapa" role="group" aria-label="Filtrar por etapa"></div>
+      <div id="lista-leads"></div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="aba" id="aba-clientes" data-aba-conteudo="clientes" hidden>
+      <div class="barra">
+        <input type="search" id="busca-clientes" placeholder="Buscar por nome ou local" aria-label="Buscar clientes">
+        <button class="b b--vinho" type="button" data-acao="novo-cliente">+ Cliente que já fechou</button>
+      </div>
+      <div class="chips" id="chips-clientes" role="group" aria-label="Filtrar clientes"></div>
+      <div id="lista-clientes"></div>
+    </section>
+
+    <!-- CAMPANHAS -->
+    <section class="aba" id="aba-campanhas" data-aba-conteudo="campanhas" hidden>
+      <div class="duas-colunas">
+        <form class="cartao" id="form-gasto" novalidate>
+          <h2 class="cartao__titulo">Registrar gasto</h2>
+          <p class="ajuda">Uma vez por semana, copie do Google Ads e do Meta. Quando as contas estiverem ligadas ao painel, isto passa a entrar sozinho.</p>
+          <div class="grade-campos">
+            <label class="campo"><span>Plataforma</span>
+              <select name="plataforma" required><option value="google">Google Ads</option><option value="meta">Meta (Facebook e Instagram)</option></select></label>
+            <label class="campo"><span>Campanha (opcional)</span><input type="text" name="campanha" maxlength="120" placeholder="Ex.: casamento-pouso-alegre"></label>
+            <label class="campo"><span>De</span><input type="date" name="periodo_inicio" required></label>
+            <label class="campo"><span>Até</span><input type="date" name="periodo_fim" required></label>
+            <label class="campo"><span>Gasto (R$)</span><input type="number" name="gasto" min="0" step="0.01" inputmode="decimal" required></label>
+            <label class="campo"><span>Cliques (opcional)</span><input type="number" name="cliques" min="0" step="1" inputmode="numeric"></label>
+          </div>
+          <button class="b b--vinho" type="submit">Salvar gasto</button>
+        </form>
+
+        <form class="cartao" id="form-utm" novalidate>
+          <h2 class="cartao__titulo">Link do anúncio (UTM)</h2>
+          <p class="ajuda">Use este link no anúncio. Assim o painel sabe de qual campanha e de qual anúncio veio cada contato.</p>
+          <div class="grade-campos">
+            <label class="campo"><span>Plataforma</span>
+              <select name="plataforma"><option value="google">Google Ads</option><option value="meta">Meta (Facebook e Instagram)</option></select></label>
+            <label class="campo"><span>Página</span>
+              <select name="pagina"><option value="https://www.nathfilmes.com/casamento">Página de casamento</option></select></label>
+            <label class="campo"><span>Nome da campanha</span><input type="text" name="campanha" maxlength="60" placeholder="Ex.: casamento-pouso-alegre"></label>
+            <label class="campo"><span>Nome do anúncio</span><input type="text" name="anuncio" maxlength="60" placeholder="Ex.: reels-veu"></label>
+          </div>
+          <label class="campo"><span>Link completo</span><textarea id="utm-link" rows="3" readonly></textarea></label>
+          <label class="campo"><span>Só os parâmetros (para o campo “Parâmetros de URL” do Meta ou “Sufixo do URL final” do Google)</span><textarea id="utm-parametros" rows="2" readonly></textarea></label>
+          <div class="botoes">
+            <button class="b b--preto b--sm" type="button" data-acao="copiar" data-alvo="utm-link">Copiar link</button>
+            <button class="b b--ghost b--sm" type="button" data-acao="copiar" data-alvo="utm-parametros">Copiar parâmetros</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="campanhas"></div>
+    </section>
+  </main>
+</div>
+
+<p class="aviso-flutuante" id="aviso" role="status" aria-live="polite" hidden></p>
+
+<!-- ===== LEAD (novo ou editar) ===== -->
+<dialog class="dlg" id="dlg-lead" aria-labelledby="lead-titulo">
+  <div class="dlg__cab"><h2 id="lead-titulo">Lead</h2><button class="dlg__x" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg__corpo">
+    <form id="form-lead" novalidate>
+      <input type="hidden" name="id">
+      <div class="grade-campos">
+        <label class="campo col-2"><span>Nome *</span><input type="text" name="nome" maxlength="120" required></label>
+        <label class="campo"><span>Celular</span><input type="tel" name="celular" maxlength="30" inputmode="tel"></label>
+        <label class="campo"><span>E-mail</span><input type="email" name="email" maxlength="254"></label>
+        <label class="campo"><span>Como chegou</span>
+          <select name="canal"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="indicacao">Indicação</option><option value="formulario">Formulário do site</option><option value="outro">Outro</option></select></label>
+        <label class="campo"><span>De onde veio</span>
+          <select name="fonte"><option value="google">Google (anúncio)</option><option value="meta">Meta (anúncio)</option><option value="instagram">Instagram (orgânico)</option><option value="indicacao">Indicação</option><option value="site">Site (sem anúncio)</option><option value="outro" selected>Outro</option></select></label>
+        <label class="campo"><span>Código do anúncio (ref)</span><input type="text" name="ref" maxlength="60" placeholder="Ex.: m-reels-veu"></label>
+        <label class="campo"><span>Tipo</span>
+          <select name="tipo"><option value="casamento">Casamento</option><option value="empresa">Empresa</option><option value="outro">Outro</option></select></label>
+        <label class="campo"><span>Data do evento (pretendida)</span><input type="date" name="data_evento"></label>
+        <label class="campo"><span>Etapa</span><select name="etapa"></select></label>
+        <label class="campo col-2"><span>Observações</span><textarea name="observacoes" rows="3" maxlength="4000"></textarea></label>
+      </div>
+      <p class="ajuda" id="lead-origem"></p>
+      <p class="erro-form" id="lead-erro" role="alert"></p>
+      <div class="dlg__rodape">
+        <button class="b b--vinho" type="submit">Salvar</button>
+        <button class="b b--ghost" type="button" data-fechar>Cancelar</button>
+        <button class="b b--ghost" type="button" data-acao="lead-ver-contrato" id="lead-ver-contrato" hidden>Ver contrato</button>
+        <button class="b b--perigo" type="button" data-acao="lead-excluir" id="lead-excluir" hidden>Excluir lead</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ===== MOTIVO DA PERDA ===== -->
+<dialog class="dlg dlg--pequeno" id="dlg-perda" aria-labelledby="perda-titulo">
+  <div class="dlg__cab"><h2 id="perda-titulo">Por que não fechou?</h2><button class="dlg__x" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg__corpo">
+    <form id="form-perda" novalidate>
+      <input type="hidden" name="id">
+      <label class="campo"><span>Motivo</span>
+        <select name="motivo">
+          <option value="preco">Preço</option>
+          <option value="data_indisponivel">Data indisponível</option>
+          <option value="escolheu_outro">Escolheu outro profissional</option>
+          <option value="sumiu">Sumiu</option>
+          <option value="outro">Outro</option>
+        </select></label>
+      <div class="dlg__rodape">
+        <button class="b b--vinho" type="submit">Marcar como perdido</button>
+        <button class="b b--ghost" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ===== CONTRATO / CLIENTE ===== -->
+<dialog class="dlg dlg--grande" id="dlg-contrato" aria-labelledby="contrato-titulo">
+  <div class="dlg__cab"><h2 id="contrato-titulo">Contrato</h2><button class="dlg__x" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg__corpo">
+    <form id="form-contrato" novalidate>
+      <input type="hidden" name="contrato_id">
+      <input type="hidden" name="lead_id">
+
+      <div id="bloco-lead-novo" hidden>
+        <h3 class="dlg__sub">Quem é o cliente</h3>
+        <div class="grade-campos">
+          <label class="campo col-2"><span>Nome do casal ou da pessoa *</span><input type="text" name="l_nome" maxlength="120"></label>
+          <label class="campo"><span>Celular</span><input type="tel" name="l_celular" maxlength="30" inputmode="tel"></label>
+          <label class="campo"><span>E-mail</span><input type="email" name="l_email" maxlength="254"></label>
+          <label class="campo"><span>Como chegou</span>
+            <select name="l_canal"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="indicacao">Indicação</option><option value="formulario">Formulário do site</option><option value="outro">Outro</option></select></label>
+          <label class="campo"><span>De onde veio</span>
+            <select name="l_fonte"><option value="google">Google (anúncio)</option><option value="meta">Meta (anúncio)</option><option value="instagram">Instagram (orgânico)</option><option value="indicacao">Indicação</option><option value="site">Site (sem anúncio)</option><option value="outro" selected>Outro</option></select></label>
+        </div>
+      </div>
+
+      <h3 class="dlg__sub">Evento</h3>
+      <div class="grade-campos">
+        <label class="campo"><span>Data do casamento *</span><input type="date" name="data_evento" required></label>
+        <span class="campo-vazio" aria-hidden="true"></span>
+        <label class="campo"><span>Cerimônia: local</span><input type="text" name="cerimonia_local" maxlength="200" placeholder="Ex.: Igreja Matriz"></label>
+        <label class="campo"><span>Cerimônia: horário</span><input type="time" name="cerimonia_horario"></label>
+        <label class="campo col-2"><span>Cerimônia: endereço</span><input type="text" name="cerimonia_endereco" maxlength="300"></label>
+        <label class="campo"><span>Festa: local</span><input type="text" name="festa_local" maxlength="200" placeholder="Ex.: Espaço Jardim"></label>
+        <label class="campo"><span>Festa: horário</span><input type="time" name="festa_horario"></label>
+        <label class="campo col-2"><span>Festa: endereço</span><input type="text" name="festa_endereco" maxlength="300"></label>
+      </div>
+
+      <h3 class="dlg__sub">Contrato</h3>
+      <div class="grade-campos">
+        <label class="campo"><span>Situação</span>
+          <select name="situacao"><option value="assinado">Assinado</option><option value="enviado">Enviado, aguardando assinatura</option><option value="rascunho">Rascunho</option><option value="cancelado">Cancelado</option></select></label>
+        <label class="campo"><span>Data da assinatura</span><input type="date" name="data_assinatura"></label>
+        <label class="campo"><span>Modalidade</span>
+          <select name="modalidade"><option value="">Escolher…</option><option>StoryMaker</option><option>FilmMaker mobile</option><option>StoryMaker + FilmMaker mobile</option></select></label>
+        <label class="campo"><span>Pacote</span>
+          <select name="pacote"><option value="">Escolher…</option><option>Essencial</option><option>O Grande Dia</option><option>Celebração</option><option>História Completa</option></select></label>
+        <label class="campo"><span>Valor total (R$)</span><input type="number" name="valor_total" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="campo"><span>Forma de pagamento</span><input type="text" name="forma_pagamento" maxlength="300" placeholder="Ex.: Pix, entrada + 5 parcelas"></label>
+        <label class="campo col-2"><span>Observações</span><textarea name="observacoes" rows="3" maxlength="4000"></textarea></label>
+      </div>
+      <p class="erro-form" id="contrato-erro" role="alert"></p>
+      <div class="dlg__rodape">
+        <button class="b b--vinho" type="submit">Salvar contrato</button>
+        <button class="b b--ghost" type="button" data-fechar>Fechar</button>
+        <button class="b b--perigo" type="button" data-acao="contrato-excluir" id="contrato-excluir" hidden>Excluir contrato</button>
+      </div>
+    </form>
+
+    <section class="dlg__bloco" id="sec-pag" hidden>
+      <h3 class="dlg__sub">Pagamentos</h3>
+      <div id="lista-pag"></div>
+      <details class="detalhes">
+        <summary>Gerar entrada e parcelas</summary>
+        <form id="form-gerar" novalidate>
+          <p class="ajuda">Usa o valor total salvo no contrato. As parcelas são mensais e iguais.</p>
+          <div class="grade-campos">
+            <label class="campo"><span>Entrada (R$)</span><input type="number" name="entrada" min="0" step="0.01" inputmode="decimal" value="0"></label>
+            <label class="campo"><span>Data da entrada</span><input type="date" name="data_entrada"></label>
+            <label class="campo"><span>Nº de parcelas</span><input type="number" name="parcelas" min="1" max="60" step="1" inputmode="numeric" value="1"></label>
+            <label class="campo"><span>Vencimento da 1ª parcela</span><input type="date" name="primeira"></label>
+          </div>
+          <button class="b b--preto b--sm" type="submit">Gerar</button>
+        </form>
+      </details>
+      <details class="detalhes">
+        <summary>Adicionar um pagamento avulso</summary>
+        <form id="form-pag" novalidate>
+          <div class="grade-campos">
+            <label class="campo"><span>Descrição</span><input type="text" name="descricao" maxlength="80" placeholder="Ex.: Entrada" required></label>
+            <label class="campo"><span>Valor (R$)</span><input type="number" name="valor" min="0" step="0.01" inputmode="decimal" required></label>
+            <label class="campo"><span>Vencimento</span><input type="date" name="vencimento" required></label>
+          </div>
+          <button class="b b--preto b--sm" type="submit">Adicionar</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="dlg__bloco" id="sec-arq" hidden>
+      <h3 class="dlg__sub">Arquivos do contrato</h3>
+      <div id="lista-arq"></div>
+      <label class="campo"><span>Anexar arquivo (PDF, JPG, PNG ou Word, até 20 MB)</span>
+        <input type="file" id="arq-input" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png"></label>
+    </section>
+  </div>
+</dialog>
+
+<script src="site.config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>

@@ -33,7 +33,16 @@
     } else {
       msg = m[contexto] || m.geral;
     }
-    return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(msg || '');
+    return 'https://wa.me/' + numero + '?text=' + encodeURIComponent((msg || '') + NF.refMsg());
+  };
+
+  // Código curto do anúncio (ex.: "(ref: m-reels-veu)"), só para quem chegou por um anúncio com UTM.
+  // Quem chega direto não tem código e vê a mensagem normal. NF.ref é preenchido pelo js/lp-casamento.js.
+  // Para desligar: site.config.js → rastreio → refNaMensagem: false.
+  NF.ref = '';
+  NF.refMsg = function () {
+    var r = C.rastreio || {};
+    return (NF.ref && r.refNaMensagem !== false) ? ' (ref: ' + NF.ref + ')' : '';
   };
 
   NF.atualizarWa = function (raiz) {

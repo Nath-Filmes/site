@@ -14,10 +14,18 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
       ]
+    },
+    {
+      "source": "/painel(.html)?",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
     }
   ],
   "rewrites": [
-    { "source": "/casamento", "destination": "/casamento.html" }
+    { "source": "/casamento", "destination": "/casamento.html" },
+    { "source": "/painel", "destination": "/painel.html" }
   ],
   "redirects": [
     { "source": "/README.md", "destination": "/", "permanent": false },

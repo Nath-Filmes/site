@@ -90,3 +90,13 @@ Mantive suas frases e o roteiro. Estes trechos eu criei, sem inventar fatos, par
 - **Deslocamento** (até 40 km sem taxa, transporte e hospedagem à parte): não coloquei no site, já que você não pediu. Pode ser um bom item para “Bônus e condições”.
 - **After movie:** não incluí, porque ainda não está no contrato.
 - **Logo:** usei os PNGs transparentes do `Logo.zip` (preto, branco, vinho e creme, com e sem os cantos de câmera). O arquivo solto `Logo.png` tem fundo creme (não é transparente), então não foi usado. O ideal seria ter também **SVG**.
+
+---
+
+## 8. Painel (`/painel`): o que falta fazer
+
+- **Criar o seu login** no Supabase (Authentication → Users → Add user) e pedir ao Claude para liberar esse e-mail. Passo a passo na seção 8c do `README.md`. Enquanto isso não for feito, ninguém consegue abrir o painel.
+- **Desligar o cadastro aberto** no Supabase (Authentication → Sign In / Providers → “Allow new users to sign up” desligado).
+- **Etapa 2:** gastos e cliques do Google Ads e do Meta entrando sozinhos. Depende de liberar acesso às duas contas de anúncio.
+- **Backup:** o plano gratuito do Supabase não faz backup. Como o painel guarda contratos e pagamentos, vale o plano Pro ou exportar as tabelas de vez em quando.
+- **Apagar os 5 contatos de teste:** os cinco leads antigos do formulário foram copiados para o painel. Se algum for teste, apague pela aba Leads.
