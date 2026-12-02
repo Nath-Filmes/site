@@ -210,7 +210,8 @@
     var letra = (/^(google|googleads|google-ads|adwords|g)$/.test(src) || d.gclid) ? 'g'
       : (/^(meta|facebook|fb|instagram|ig)$/.test(src) || d.fbclid) ? 'm'
       : (src ? src.charAt(0) : 'x');
-    var nome = limpar(d.utm_content || d.utm_campaign);
+    // o código identifica a CAMPANHA (utm_campaign); se o link não tiver, cai para o nome do anúncio (utm_content)
+    var nome = limpar(d.utm_campaign || d.utm_content);
     NF.ref = nome ? letra + '-' + nome : letra;
     NF.atualizarWa(); // refaz os links de WhatsApp já com o código
   }

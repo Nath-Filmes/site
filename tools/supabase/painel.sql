@@ -239,3 +239,150 @@ create policy "painel troca contratos" on storage.objects for update to authenti
   with check (bucket_id = 'contratos' and exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())));
 create policy "painel apaga contratos" on storage.objects for delete to authenticated
   using (bucket_id = 'contratos' and exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())));
+
+-- 11) FINANCEIRO (aplicado em 02/12/2026) -------------------------------
+-- custos de cada casamento, despesas fixas do mês, equipamentos parcelados e suas parcelas.
+-- Mesma regra de segurança das outras tabelas: só o login que está em painel_acesso lê ou grava.
+create table public.custos_evento (
+  id          uuid primary key default gen_random_uuid(),
+  contrato_id uuid not null references public.contratos(id) on delete cascade,
+  criado_em   timestamptz not null default now(),
+  categoria   text not null,
+  descricao   text,
+  valor       numeric(10, 2) not null,
+  data        date not null,
+  constraint custos_categoria check (categoria in ('deslocamento', 'ajudante', 'alimentacao_hospedagem', 'outro')),
+  constraint custos_valor     check (valor >= 0),
+  constraint custos_descricao check (descricao is null or char_length(descricao) <= 120)
+);
+create index custos_evento_contrato_idx on public.custos_evento (contrato_id);
+
+create table public.despesas_fixas (
+  id        uuid primary key default gen_random_uuid(),
+  criado_em timestamptz not null default now(),
+  descricao text not null,
+  valor     numeric(10, 2) not null,
+  inicio    date not null,
+  fim       date,
+  constraint despesas_descricao check (char_length(btrim(descricao)) between 1 and 120),
+  constraint despesas_valor     check (valor >= 0),
+  constraint despesas_periodo   check (fim is null or fim >= inicio)
+);
+
+create table public.equipamentos (
+  id                  uuid primary key default gen_random_uuid(),
+  criado_em           timestamptz not null default now(),
+  descricao           text not null,
+  valor_total         numeric(10, 2) not null,
+  parcelas            integer not null,
+  primeiro_vencimento date not null,
+  observacoes         text,
+  constraint equipamentos_descricao check (char_length(btrim(descricao)) between 1 and 120),
+  constraint equipamentos_valor     check (valor_total >= 0),
+  constraint equipamentos_parcelas  check (parcelas between 1 and 120),
+  constraint equipamentos_obs       check (observacoes is null or char_length(observacoes) <= 1000)
+);
+
+create table public.equipamento_parcelas (
+  id             uuid primary key default gen_random_uuid(),
+  equipamento_id uuid not null references public.equipamentos(id) on delete cascade,
+  numero         integer not null,
+  valor          numeric(10, 2) not null,
+  vencimento     date not null,
+  pago_em        date,
+  constraint equipamento_parcelas_numero check (numero >= 1),
+  constraint equipamento_parcelas_valor  check (valor >= 0),
+  constraint equipamento_parcelas_unica  unique (equipamento_id, numero)
+);
+create index equipamento_parcelas_eq_idx on public.equipamento_parcelas (equipamento_id);
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['custos_evento', 'despesas_fixas', 'equipamentos', 'equipamento_parcelas'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon, authenticated', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format(
+      'create policy "so o painel" on public.%I for all to authenticated
+         using (exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())))
+         with check (exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())))', t);
+  end loop;
+end $$;
+
+-- 12) CAMPANHAS (aplicado em 02/12/2026) --------------------------------
+-- cada campanha de anúncio (Google ou Meta). O "codigo" vai no link do anúncio como utm_campaign e liga leads e
+-- gastos à campanha. gastos_campanha e leads ganham campanha_id (se a campanha for apagada, ficam sem campanha).
+create table public.campanhas (
+  id             uuid primary key default gen_random_uuid(),
+  criado_em      timestamptz not null default now(),
+  atualizado_em  timestamptz not null default now(),
+  nome           text not null,
+  codigo         text not null,
+  plataforma     text not null,
+  objetivo       text not null,
+  descricao      text,
+  status         text not null default 'ativa',
+  inicio         date,
+  fim            date,
+  orcamento      numeric(10, 2),
+  orcamento_tipo text,
+  publico        text,
+  destino        text,
+  observacoes    text,
+  constraint campanhas_nome         check (char_length(btrim(nome)) between 2 and 120),
+  constraint campanhas_codigo       check (codigo ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(codigo) <= 24),
+  constraint campanhas_codigo_unico unique (codigo),
+  constraint campanhas_plataforma   check (plataforma in ('google', 'meta')),
+  constraint campanhas_objetivo     check (objetivo in ('leads', 'mensagens', 'trafego', 'reconhecimento', 'engajamento', 'outro')),
+  constraint campanhas_status       check (status in ('rascunho', 'ativa', 'pausada', 'encerrada')),
+  constraint campanhas_periodo      check (fim is null or inicio is null or fim >= inicio),
+  constraint campanhas_orcamento    check (orcamento is null or orcamento >= 0),
+  constraint campanhas_orc_tipo     check (orcamento_tipo is null or orcamento_tipo in ('diario', 'total')),
+  constraint campanhas_textos       check (
+    coalesce(char_length(descricao), 0) <= 600 and coalesce(char_length(publico), 0) <= 300 and
+    coalesce(char_length(destino), 0) <= 300 and coalesce(char_length(observacoes), 0) <= 2000)
+);
+create trigger campanhas_atualizado before update on public.campanhas
+  for each row execute function private.tocar_atualizado_em();
+
+alter table public.gastos_campanha add column campanha_id uuid references public.campanhas(id) on delete set null;
+create index gastos_campanha_campanha_idx on public.gastos_campanha (campanha_id);
+alter table public.leads add column campanha_id uuid references public.campanhas(id) on delete set null;
+create index leads_campanha_idx on public.leads (campanha_id);
+
+alter table public.campanhas enable row level security;
+revoke all on public.campanhas from anon, authenticated;
+grant select, insert, update, delete on public.campanhas to authenticated;
+create policy "so o painel" on public.campanhas for all to authenticated
+  using (exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())));
+
+-- 13) AGENDA (aplicado em 02/12/2026) -----------------------------------
+-- Os casamentos aparecem na agenda a partir de contratos.data_evento. Esta tabela guarda os outros compromissos:
+-- pré-wedding, making of, reuniões, entregas e datas bloqueadas.
+create table public.agenda_eventos (
+  id          uuid primary key default gen_random_uuid(),
+  criado_em   timestamptz not null default now(),
+  titulo      text not null,
+  tipo        text not null,
+  data        date not null,
+  hora        text,
+  contrato_id uuid references public.contratos(id) on delete set null,
+  local       text,
+  observacoes text,
+  constraint agenda_titulo check (char_length(btrim(titulo)) between 1 and 120),
+  constraint agenda_tipo   check (tipo in ('pre_wedding', 'making_of', 'reuniao', 'entrega', 'bloqueio', 'outro')),
+  constraint agenda_hora   check (hora is null or hora ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  constraint agenda_textos check (coalesce(char_length(local), 0) <= 200 and coalesce(char_length(observacoes), 0) <= 1000)
+);
+create index agenda_eventos_data_idx on public.agenda_eventos (data);
+create index agenda_eventos_contrato_idx on public.agenda_eventos (contrato_id);
+
+alter table public.agenda_eventos enable row level security;
+revoke all on public.agenda_eventos from anon, authenticated;
+grant select, insert, update, delete on public.agenda_eventos to authenticated;
+create policy "so o painel" on public.agenda_eventos for all to authenticated
+  using (exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.painel_acesso a where a.user_id = (select auth.uid())));
