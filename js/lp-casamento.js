@@ -5,6 +5,7 @@
    3) Frase com o número de casamentos (vem do site.config.js)
    4) Carrega a biblioteca do Supabase só quando o formulário está perto de aparecer
    5) Seção "Orçamento": escolhe modalidade e pacote e monta a mensagem do WhatsApp (sem valores)
+   6) Medição: avisa a tag do Google (dataLayer) nos cliques de WhatsApp, para contar conversões da campanha
    O formulário em si (máscara, validação, envio, "portfólio liberado") é o js/portfolio.js,
    o mesmo da página Portfólio. Os contatos desta página aparecem no Supabase com origem "lp-casamento".
    ===================================================================== */
@@ -170,12 +171,27 @@
     atualizar();
   }
 
+  /* ---------- 6) medição: avisa a tag do Google quando alguém clica em um botão de WhatsApp ----------
+     O "envio do formulário" é avisado pelo js/portfolio.js. Nenhum dado pessoal vai junto, só o nome do evento e o local do clique.
+     Se a tag do Google não estiver na página, isto não faz nada. */
+  function medicao() {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="wa.me/"]') : null;
+      if (!a || !window.dataLayer) return;
+      window.dataLayer.push({
+        event: 'clique_whatsapp',
+        local: a.getAttribute('data-wa') || (a.hasAttribute('data-fluxo-wa') ? 'fluxo' : 'outro')
+      });
+    });
+  }
+
   function iniciar() {
     previa();
     casamentos();
     supabaseSobDemanda();
     fluxo();
     orcamento();
+    medicao();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
