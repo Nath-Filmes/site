@@ -105,6 +105,8 @@ create table public.contratos (
   valor_total         numeric(10, 2),
   forma_pagamento     text,
   observacoes         text,
+  briefing            text,
+  constraint contratos_briefing_tam check (briefing is null or char_length(briefing) <= 30000),
   constraint contratos_situacao check (situacao in ('rascunho', 'enviado', 'assinado', 'cancelado')),
   constraint contratos_valor    check (valor_total is null or valor_total >= 0),
   constraint contratos_hora_c   check (cerimonia_horario is null or cerimonia_horario ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),

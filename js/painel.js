@@ -516,7 +516,7 @@
     $('#bloco-lead-novo').hidden = !!lead;
     $('#contrato-titulo').textContent = lead ? (c ? 'Contrato de ' : 'Fechar contrato com ') + lead.nome : 'Cliente que já fechou';
     if (c) {
-      ['data_evento', 'situacao', 'data_assinatura', 'modalidade', 'pacote', 'valor_total', 'forma_pagamento', 'cerimonia_local', 'cerimonia_endereco', 'cerimonia_horario', 'festa_local', 'festa_endereco', 'festa_horario', 'observacoes'].forEach((k) => {
+      ['data_evento', 'situacao', 'data_assinatura', 'modalidade', 'pacote', 'valor_total', 'forma_pagamento', 'cerimonia_local', 'cerimonia_endereco', 'cerimonia_horario', 'festa_local', 'festa_endereco', 'festa_horario', 'observacoes', 'briefing'].forEach((k) => {
         f.elements[k].value = c[k] == null ? '' : c[k];
       });
     } else {
@@ -585,7 +585,8 @@
       festa_local: vazioNulo(f.elements.festa_local.value),
       festa_endereco: vazioNulo(f.elements.festa_endereco.value),
       festa_horario: vazioNulo(f.elements.festa_horario.value),
-      observacoes: vazioNulo(f.elements.observacoes.value)
+      observacoes: vazioNulo(f.elements.observacoes.value),
+      briefing: vazioNulo(f.elements.briefing.value)
     };
     if (dados.situacao === 'assinado' && !dados.data_assinatura) dados.data_assinatura = hoje();
     const botao = f.querySelector('[type="submit"]');
