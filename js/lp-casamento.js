@@ -5,7 +5,7 @@
    3) Frase com o número de casamentos (vem do site.config.js)
    4) Carrega a biblioteca do Supabase só quando o formulário está perto de aparecer
    5) Seção "Orçamento": escolhe modalidade e pacote e monta a mensagem do WhatsApp (sem valores)
-   6) Medição: avisa a tag do Google (dataLayer) nos cliques de WhatsApp, para contar conversões da campanha
+   6) Medição: conta a conversão no Google Ads (gtag) nos cliques de WhatsApp
    7) Origem do anúncio: guarda os UTM e põe um código curto "(ref: ...)" na mensagem do WhatsApp (só quem veio de anúncio)
    O formulário em si (máscara, validação, envio, "portfólio liberado") é o js/portfolio.js,
    o mesmo da página Portfólio. Os contatos desta página aparecem no Supabase com origem "lp-casamento".
@@ -172,17 +172,15 @@
     atualizar();
   }
 
-  /* ---------- 6) medição: avisa a tag do Google quando alguém clica em um botão de WhatsApp ----------
-     O "envio do formulário" é avisado pelo js/portfolio.js. Nenhum dado pessoal vai junto, só o nome do evento e o local do clique.
-     Se a tag do Google não estiver na página, isto não faz nada. */
+  /* ---------- 6) medição: conta a conversão no Google Ads quando alguém clica em um botão de WhatsApp ----------
+     O "envio do formulário" é contado pelo js/portfolio.js. Nenhum dado pessoal vai junto.
+     O rótulo vem do site.config.js (googleAds.conversaoWhatsapp). Sem a tag do Google na página, não faz nada. */
   function medicao() {
     document.addEventListener('click', function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="wa.me/"]') : null;
-      if (!a || !window.dataLayer) return;
-      window.dataLayer.push({
-        event: 'clique_whatsapp',
-        local: a.getAttribute('data-wa') || (a.hasAttribute('data-fluxo-wa') ? 'fluxo' : 'outro')
-      });
+      var rotulo = (C.googleAds || {}).conversaoWhatsapp;
+      if (!a || !rotulo || typeof window.gtag !== 'function') return;
+      window.gtag('event', 'conversion', { send_to: rotulo });
     });
   }
 

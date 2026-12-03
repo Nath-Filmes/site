@@ -597,8 +597,9 @@
       enviar(dados).then(function (r) {
         gravarFlag();
         if (r && r.demo) console.warn('[Nath Filmes] Formulário em MODO DE TESTE: nada foi enviado. Confira FORM_TIPO, SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY (ou FORM_ENDPOINT) no site.config.js.');
-        // avisa a tag do Google (só existe na página de casamento) que um contato foi enviado; sem nome, e-mail nem celular
-        if (window.dataLayer && !(r && r.demo)) window.dataLayer.push({ event: 'envio_formulario', origem: dados.origem });
+        // conta a conversão no Google Ads (a tag só existe na página de casamento); sem nome, e-mail nem celular
+        var rotuloConversao = (C.googleAds || {}).conversaoFormulario;
+        if (rotuloConversao && typeof window.gtag === 'function' && !(r && r.demo)) window.gtag('event', 'conversion', { send_to: rotuloConversao });
         var demo = document.getElementById('aviso-teste');
         if (demo) demo.hidden = !(r && r.demo);
         mostrarCompleto(true);

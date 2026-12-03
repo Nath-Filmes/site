@@ -61,6 +61,13 @@ window.SITE_CONFIG = {
       "Oi, Nath! Vi a sua página e gostaria de um orçamento para o meu casamento. Pode me ajudar a escolher a modalidade e o pacote?"
   },
 
+  // Conversões do Google Ads (página de casamento). A tag AW-18578726752 está no começo do casamento.html.
+  // Cada rótulo é o "enviar para" (send_to) de uma conversão criada no Google Ads. Deixe "" para não contar.
+  googleAds: {
+    conversaoWhatsapp: "AW-18578726752/RQ6BCJC518MdEOC-g5tF",     // "Clique no WhatsApp"
+    conversaoFormulario: "AW-18578726752/zfjhCJO518MdEOC-g5tF"    // "Contato pelo formulário"
+  },
+
   // Rastreio dos anúncios (página de casamento). Quem chega por um link com UTM (utm_source=google ou meta, etc.)
   // manda a mensagem do WhatsApp com um código curto no fim, como "(ref: m-reels-veu)", para o painel saber de qual
   // anúncio veio a conversa. Quem chega sem UTM não vê código nenhum. Para desligar: refNaMensagem: false.
