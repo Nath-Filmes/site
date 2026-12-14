@@ -26,6 +26,8 @@ window.SITE_CONFIG = {
   // Instagram e TikTok confirmados pela Nath em 23/11/2026.
   instagram: "https://www.instagram.com/nath.filmes/",
   tiktok: "https://www.tiktok.com/@nath.filmes",
+  // Instagram só dos vídeos para empresas (página Empresas).
+  instagramEmpresas: "https://www.instagram.com/nathfilmesbusiness/",
 
   // E-mail de contato. Deixe "" enquanto não existir (aparece como "a definir").
   email: "",

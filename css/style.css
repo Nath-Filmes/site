@@ -832,3 +832,19 @@ button.pf { cursor: pointer; }
   .amor__pontos button.ativa::after { animation: none; width: 100%; }
   .amor__slide, .amor__slide.ativa { transition: none; }
 }
+
+/* ---------- Empresas: "Como o seu cliente enxerga a sua empresa?" ---------- */
+.emp-videos { background: var(--creme); }
+.emp-videos__topo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; margin-bottom: clamp(36px, 5vw, 60px); }
+.emp-videos__topo .titulo { max-width: 18ch; }
+.emp-videos__sub { color: var(--cinza); max-width: 36ch; }
+.emp-videos__lista { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; -webkit-overflow-scrolling: touch; }
+.empv { flex: 0 0 min(64vw, 240px); scroll-snap-align: start; }
+.empv .slot { --ar: 9 / 16; }
+.empv .slot.empv__h { --ar: 16 / 10; }
+.emp-videos__insta { text-align: center; margin-top: 30px; color: var(--cinza); }
+.emp-videos__insta a { color: var(--vinho); font-weight: 600; border-bottom: 1.5px solid currentColor; }
+@media (min-width: 900px) {
+  .emp-videos__lista { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
+  .empv { flex: none; }
+}

@@ -1,0 +1,15 @@
+{
+  "_como_editar": [
+    "Cada item é um vídeo da página Empresas. 'youtube' é só o código do vídeo (o que vem depois de /shorts/ ou de v=).",
+    "formato: 'vertical' (Shorts/reels) ou 'horizontal'.",
+    "poster: opcional. Caminho de uma foto de capa em assets/posters (ex.: 'assets/posters/empresa-1.jpg'). Sem poster, o cartão fica escuro com o botão de play.",
+    "titulo: opcional. Só preencha com o nome da empresa SE tiver autorização."
+  ],
+  "itens": [
+    { "youtube": "HhYM6HE2j3A", "formato": "vertical", "poster": "", "titulo": "" },
+    { "youtube": "RtWUry9Vraw", "formato": "vertical", "poster": "", "titulo": "" },
+    { "youtube": "eKyqMQMhkcs", "formato": "vertical", "poster": "", "titulo": "" },
+    { "youtube": "4zCSsjFCV9o", "formato": "vertical", "poster": "", "titulo": "" },
+    { "youtube": "Wpd8IlxraoE", "formato": "vertical", "poster": "", "titulo": "" }
+  ]
+}
