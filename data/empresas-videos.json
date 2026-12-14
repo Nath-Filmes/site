@@ -6,10 +6,35 @@
     "titulo: opcional. Só preencha com o nome da empresa SE tiver autorização."
   ],
   "itens": [
-    { "youtube": "HhYM6HE2j3A", "formato": "vertical", "poster": "", "titulo": "" },
-    { "youtube": "RtWUry9Vraw", "formato": "vertical", "poster": "", "titulo": "" },
-    { "youtube": "eKyqMQMhkcs", "formato": "vertical", "poster": "", "titulo": "" },
-    { "youtube": "4zCSsjFCV9o", "formato": "vertical", "poster": "", "titulo": "" },
-    { "youtube": "Wpd8IlxraoE", "formato": "vertical", "poster": "", "titulo": "" }
+    {
+      "youtube": "HhYM6HE2j3A",
+      "formato": "vertical",
+      "poster": "assets/posters/empresa-1.jpg",
+      "titulo": ""
+    },
+    {
+      "youtube": "RtWUry9Vraw",
+      "formato": "vertical",
+      "poster": "assets/posters/empresa-2.jpg",
+      "titulo": ""
+    },
+    {
+      "youtube": "eKyqMQMhkcs",
+      "formato": "vertical",
+      "poster": "assets/posters/empresa-3.jpg",
+      "titulo": ""
+    },
+    {
+      "youtube": "4zCSsjFCV9o",
+      "formato": "vertical",
+      "poster": "assets/posters/empresa-4.jpg",
+      "titulo": ""
+    },
+    {
+      "youtube": "Wpd8IlxraoE",
+      "formato": "vertical",
+      "poster": "assets/posters/empresa-5.jpg",
+      "titulo": ""
+    }
   ]
 }
