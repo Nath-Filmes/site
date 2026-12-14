@@ -16,7 +16,9 @@
     var el = document.createElement('div');
     el.className = 'empv revelar';
     el.style.setProperty('--atraso', (i * .08) + 's');
-    var capa = item.poster ? '<img src="' + esc(item.poster) + '" alt="" loading="lazy" decoding="async">' : '';
+    var num = (i < 9 ? '0' : '') + (i + 1);
+    var capa = item.poster ? '<img src="' + esc(item.poster) + '" alt="" loading="lazy" decoding="async">' :
+      '<div class="empv__capa" aria-hidden="true"><span class="empv__num">' + num + '</span><span class="empv__marca"><i>nath</i><b>filmes</b><u>.</u></span></div>';
     el.innerHTML = '<button class="pf empv__btn" type="button" aria-label="Assistir vídeo ' + (i + 1) + (item.titulo ? ': ' + esc(item.titulo) : '') + '">' +
       '<div class="slot slot--escuro' + (item.formato === 'horizontal' ? ' empv__h' : '') + '">' + capa + '<span class="pf__play">' + NF.ico('play') + '</span></div>' +
       (item.titulo ? '<div class="pf__info"><h3 class="pf__nome">' + esc(item.titulo) + '</h3></div>' : '') + '</button>';

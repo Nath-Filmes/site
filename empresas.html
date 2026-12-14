@@ -43,42 +43,42 @@
 
 <main id="principal">
 
-  <!-- ================= COMPONENTE: EMPRESAS E EVENTOS ================= -->
-  <section class="bloco emp" data-bloco="empresas" aria-labelledby="emp-titulo">
+  <!-- ================= TOPO: EMPRESAS E EVENTOS ================= -->
+  <section class="bloco emp sem-foto" data-bloco="empresas" aria-labelledby="emp-titulo">
     <div class="emp__grid">
       <div class="emp__painel">
         <div>
           <p class="eyebrow">Empresas e eventos</p>
-          <h1 id="emp-titulo" class="titulo t-lg revelar">Conteúdo que <em>posiciona</em> a sua empresa.</h1>
-          <p class="revelar">Vídeos institucionais e conteúdo para redes sociais, para empresas que entendem o valor do vídeo. Um vídeo bem feito ajuda a sua marca a ser lembrada e a atrair os clientes certos.</p>
+          <h1 id="emp-titulo" class="titulo t-lg revelar">Como o seu cliente <em>enxerga</em> a sua empresa?</h1>
+          <p class="revelar">Vídeos que posicionam a sua empresa como alto padrão.</p>
+          <a class="btn btn--claro revelar emp__btn" data-wa="empresas" href="#">Quero posicionar a minha empresa</a>
           <ol class="emp__servicos revelar">
             <li><span>01</span>Vídeos institucionais</li>
             <li><span>02</span>Conteúdo para redes sociais</li>
             <li><span>03</span>Cobertura de eventos</li>
           </ol>
-          <a class="btn btn--claro revelar" data-wa="empresas" href="#">Falar sobre o projeto da minha empresa</a>
         </div>
-      </div>
-      <div class="emp__midia">
-        <!-- data-ocultar-vazio: enquanto "empresas-video" não tiver vídeo em site.config.js (campo src), este espaço some
-             da página e o texto fica sozinho. Quando o vídeo entrar, ele volta sozinho ao lado do texto. -->
-        <div class="slot slot--escuro" data-slot="empresas-video" data-tipo="video" data-ocultar-vazio data-legenda="Vídeo institucional curto (virá depois)"></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= VÍDEOS PARA EMPRESAS ================= -->
+  <!-- ================= EXEMPLOS EM VÍDEO ================= -->
   <section class="bloco emp-videos" aria-labelledby="empv-titulo">
     <div class="container emp-videos__topo">
-      <p class="eyebrow">Alto padrão</p>
-      <h2 id="empv-titulo" class="titulo t-lg revelar">Como o seu cliente <em>enxerga</em> a sua empresa?</h2>
-      <p class="emp-videos__sub revelar">Vídeos que posicionam a sua empresa como alto padrão.</p>
-      <a class="btn btn--escuro revelar" data-wa="empresas" href="#">Quero posicionar a minha empresa</a>
+      <h2 id="empv-titulo" class="emp-videos__texto revelar">Veja alguns exemplos de empresas que confiaram no meu trabalho e se posicionaram como <em>alto padrão</em> através de vídeos profissionais.</h2>
     </div>
     <!-- Os vídeos ficam em data/empresas-videos.json (links do YouTube "Não listado") -->
     <div class="container">
       <div class="emp-videos__lista" data-empresas-videos></div>
-      <p class="emp-videos__insta revelar">Mais trabalhos para empresas no Instagram <a href="https://www.instagram.com/nathfilmesbusiness/" target="_blank" rel="noopener" data-link-config="instagramEmpresas">@nathfilmesbusiness</a></p>
+    </div>
+  </section>
+
+  <!-- ================= ORÇAMENTO E INSTAGRAM ================= -->
+  <section class="bloco emp-final" aria-labelledby="empf-titulo">
+    <div class="container emp-final__corpo">
+      <h2 id="empf-titulo" class="titulo t-md revelar">Dê o próximo passo para o <em>sucesso</em> da sua empresa.</h2>
+      <a class="btn btn--escuro revelar" data-wa="empresas" href="#">Fazer um orçamento</a>
+      <p class="emp-final__insta revelar">Siga no Instagram<a href="https://www.instagram.com/nathfilmesbusiness/" target="_blank" rel="noopener" data-link-config="instagramEmpresas">@nathfilmesbusiness</a></p>
     </div>
   </section>
 

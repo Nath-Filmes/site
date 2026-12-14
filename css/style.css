@@ -835,16 +835,29 @@ button.pf { cursor: pointer; }
 
 /* ---------- Empresas: "Como o seu cliente enxerga a sua empresa?" ---------- */
 .emp-videos { background: var(--creme); }
-.emp-videos__topo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; margin-bottom: clamp(36px, 5vw, 60px); }
-.emp-videos__topo .titulo { max-width: 18ch; }
-.emp-videos__sub { color: var(--cinza); max-width: 36ch; }
+.emp-videos__topo { text-align: center; margin-bottom: clamp(36px, 5vw, 60px); }
+.emp-videos__texto { font-family: var(--f-serif); font-weight: 500; font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.25; max-width: 32ch; margin-inline: auto; }
+.emp-videos__texto em { font-style: italic; color: var(--vinho); }
 .emp-videos__lista { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; -webkit-overflow-scrolling: touch; }
 .empv { flex: 0 0 min(64vw, 240px); scroll-snap-align: start; }
 .empv .slot { --ar: 9 / 16; }
 .empv .slot.empv__h { --ar: 16 / 10; }
-.emp-videos__insta { text-align: center; margin-top: 30px; color: var(--cinza); }
-.emp-videos__insta a { color: var(--vinho); font-weight: 600; border-bottom: 1.5px solid currentColor; }
 @media (min-width: 900px) {
   .emp-videos__lista { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
   .empv { flex: none; }
 }
+
+.emp .emp__btn { margin-bottom: 0; }
+.emp__painel .emp__servicos { margin-bottom: 0; }
+.empv__capa { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 28px 12px 24px; background: radial-gradient(120% 80% at 50% 0%, #5a0a14 0%, #262120 62%); color: var(--creme); }
+.empv__num { font-family: var(--f-serif); font-style: italic; font-size: 2.4rem; line-height: 1; opacity: .9; }
+.empv__marca { font-size: 1.1rem; line-height: 1; display: flex; align-items: baseline; }
+.empv__marca i { font-family: var(--f-serif); font-style: normal; font-weight: 500; }
+.empv__marca b { font-family: var(--f-sans); font-weight: 800; }
+.empv__marca u { text-decoration: none; color: #c4182a; font-weight: 800; }
+.emp-final { background: var(--creme-2); }
+.emp-final__corpo { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.emp-final__corpo .titulo { max-width: 20ch; }
+.emp-final__insta { color: var(--cinza); display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.emp-final__insta a { color: var(--vinho); font-weight: 600; font-size: 1.1rem; border-bottom: 1.5px solid currentColor; }
+.emp .emp__btn { margin-top: 26px; }
